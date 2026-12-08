@@ -10,6 +10,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uchamiz">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://emrldtp.com/NjEzOTM2.js?t=613936';
+      document.head.appendChild(script);
+  })();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -183,6 +192,19 @@ details.fbox summary{display:none}
 .btns .p{background:var(--acc);border-color:var(--acc);color:#fff}
 .btns a{flex:1;min-height:48px;border-radius:12px;font-weight:800;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line);color:inherit}
 .btns a.tgb{background:#229ed9;border-color:#229ed9;color:#fff}
+body.req aside,body.req #tabs,body.req #cal,body.req #meta,body.req #note{display:none}
+body.req .main{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.rq-route{font-size:clamp(24px,6vw,32px);font-weight:800;line-height:1.15}
+.rq-route span{color:var(--acc)}
+.rq-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.rq-meta div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.rq-meta small{display:block;color:var(--mute);font-size:13px}
+.rq-meta b{font-size:15px}
+@media(max-width:480px){.rq-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rq-meta div:last-child{grid-column:1/3}}
+.rq-btn{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;font-size:18px}
+.rq-steps{margin:16px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
+.rq-steps li+li{margin-top:4px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:40;border:0;border-radius:99px;background:#229ed9;color:#fff;font-weight:800;padding:0 18px 0 14px;min-height:52px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .hbtn{background:rgba(255,255,255,.16);border:0;border-radius:10px;padding:8px 12px;color:#fff;min-height:40px}
 .err{color:#d23a2a;font-size:14px;min-height:20px}
@@ -192,7 +214,7 @@ details.fbox summary{display:none}
 <button class="fab" id="help" type="button" aria-label="Telegram orqali bog'lanish"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>Bron va yordam</button>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
-<script src="config.js" onerror="window.UCHAMIZ_CONFIG={}"></script>
+<script src="config.js?v=3" onerror="window.UCHAMIZ_CONFIG={}"></script>
 <script>
 {
 const CITIES=[["Toshkent","TAS"],["Samarqand","SKD"],["Buxoro","BHK"],["Namangan","NMA"],["Farg'ona","FEG"],["Urganch","UGC"],["Nukus","NCU"],["Termiz","TMJ"],["Moskva","MOW"],["Sankt-Peterburg","LED"],["Istanbul","IST"],["Dubay","DXB"],["Olmaota","ALA"],["Bishkek","FRU"],["Seul","ICN"],["Antaliya","AYT"],["Jidda","JED"],["Madina","MED"],["Qozon","KZN"],["Yekaterinburg","SVX"],["Novosibirsk","OVB"],["London","LHR"],["Frankfurt","FRA"],["Dehli","DEL"],["Pekin","PEK"],["Tbilisi","TBS"],["Boku","GYD"],["Sharm-ash-Shayx","SSH"]];
@@ -261,6 +283,7 @@ async function search(){
  const pv=$("pax").value,tok=++S.tok;
  S.q={from,to,d1:$("d1").value,d2:$("d2").value,pax:+pv[0],cls:pv[1]};
  try{localStorage.setItem("uchamiz-q",JSON.stringify({from,to}))}catch(e){}
+ if(!API){showRequest();return}
  if(API){
   $("list").innerHTML=`<div class="empty">Reyslar qidirilmoqda…</div>`;$("meta").textContent="";
   renderCal();
@@ -350,7 +373,7 @@ $("list").onclick=e=>{if(e.target.id==="more"){S.show+=8;render();return}const b
 function close(){$("ov").classList.remove("on")}
 $("ov").onclick=e=>{if(e.target.id==="ov")close()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-const TG=String(CFG.TELEGRAM||"").replace(/^@/,""),PHONE=String(CFG.PHONE||"");
+const TG=String(CFG.TELEGRAM||"biletchii_24").replace(/^@/,""),PHONE=String(CFG.PHONE||"+998889091015");
 const phoneTxt=p=>{const d=p.replace(/\D/g,"");return d.length===12?`+${d.slice(0,3)} ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10)}`:p};
 function openBook(x){
  const q=S.q,d1=x.o.date||parse(q.d1),d2=x.bk?(x.bk.date||parse(q.d2)):null;
@@ -388,6 +411,46 @@ function openBook(x){
   try{window.open(url,"_blank")}catch(e){}
  };
 }
+function reqInfo(){const q=S.q,d1=parse(q.d1),d2=q.d2?parse(q.d2):null;return{q,d1,d2,cls:q.cls==="b"?"biznes":"ekonom"}}
+function showRequest(){
+ const {q,d1,d2,cls}=reqInfo();
+ $("list").innerHTML=`<div class="rq"><div class="rq-route">${esc(q.from)} <span>→</span> ${esc(q.to)}</div>
+ <div class="rq-meta"><div><small>Ketish</small><b>${esc(fmtD(d1))}</b></div><div><small>Qaytish</small><b>${d2?esc(fmtD(d2)):"bir tomonga"}</b></div><div><small>Yo'lovchi</small><b>${q.pax} kishi, ${cls}</b></div></div>
+ <button class="rq-btn" id="rqb" type="button">Narxni bilish</button>
+ <ol class="rq-steps"><li>Ismingiz va telefoningizni qoldirasiz.</li><li>So'rov Telegram orqali operatorga boradi.</li><li>Operator eng arzon narx va reyslarni topib, siz bilan bog'lanadi.</li></ol></div>`;
+ $("rqb").onclick=openRequest;
+}
+function openRequest(){
+ const {q,d1,d2,cls}=reqInfo();
+ let saved={};try{saved=JSON.parse(localStorage.getItem("uchamiz-me")||"{}")}catch(e){}
+ $("dlg").innerHTML=`<h2>${esc(q.from)} → ${esc(q.to)}</h2><p class="sub">${esc(fmtD(d1))}${d2?" – "+esc(fmtD(d2)):""} · ${q.pax} yo'lovchi, ${cls}</p>
+ <form id="bf"><div class="fld"><label for="nm">Ismingiz</label><input id="nm" autocomplete="name" value="${esc(saved.nm||"")}"></div>
+ <div class="fld"><label for="ph">Telefon raqamingiz</label><input id="ph" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" value="${esc(saved.ph||"")}"></div>
+ <div class="fld"><label for="cm">Izoh (ixtiyoriy)</label><input id="cm" placeholder="Masalan: bagaj kerak, sanalar o'zgarishi mumkin"></div>
+ <div class="err" id="err"></div>
+ <div class="btns"><button type="button" id="cx">Bekor qilish</button><button class="p" type="submit">Telegram orqali yuborish</button></div></form>`;
+ $("ov").classList.add("on");$("nm").focus();$("cx").onclick=close;
+ $("bf").onsubmit=e=>{e.preventDefault();
+  const nm=$("nm").value.trim(),ph=$("ph").value.trim(),cm=$("cm").value.trim();
+  if(nm.length<2){$("err").textContent="Ismingizni yozing.";return}
+  if(ph.replace(/\D/g,"").length<9){$("err").textContent="Telefon raqamini to'liq kiriting.";return}
+  try{localStorage.setItem("uchamiz-me",JSON.stringify({nm,ph}))}catch(e){}
+  const msg=["Assalomu alaykum! Chipta narxini bilmoqchiman.","",`✈️ ${q.from} → ${q.to}`,`📅 Ketish: ${fmtD(d1)}`+(d2?`\n📅 Qaytish: ${fmtD(d2)}`:"\n↪️ Bir tomonga"),`👥 ${q.pax} yo'lovchi, ${cls}`,"",`👤 ${nm}`,`📞 ${ph}`].concat(cm?[`📝 ${cm}`]:[]).join("\n");
+  sent(msg);
+ };
+}
+function sent(msg){
+ const url=`https://t.me/${encodeURIComponent(TG)}?text=${encodeURIComponent(msg)}`;
+ $("dlg").innerHTML=`<div class="okic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg></div>
+  <h2 style="text-align:center">Deyarli tayyor</h2><p class="sub" style="text-align:center">Telegram ochiladi, xabar tayyor bo'ladi. Faqat <b>Yuborish</b> tugmasini bosing.</p>
+  <div class="btns" style="flex-direction:column"><a class="p tgb" href="${esc(url)}" target="_blank" rel="noopener">Telegram'ni ochish</a>
+  <button type="button" id="cp">Xabarni nusxalash</button>${PHONE?`<a class="tgb2" href="tel:${esc(PHONE)}">Qo'ng'iroq qilish: ${esc(phoneTxt(PHONE))}</a>`:""}<button type="button" id="dn">Yopish</button></div>
+  <p class="sub" id="cpm" style="text-align:center;margin-top:10px"></p>`;
+ $("dn").onclick=close;
+ $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(msg);$("cpm").textContent=`Nusxalandi. Telegram'da @${TG} ga yuboring.`}catch(e){$("cpm").textContent=`Nusxalab bo'lmadi. @${TG} ga yozing.`}};
+ try{window.open(url,"_blank")}catch(e){}
+}
+if(!API){document.body.classList.add("req");document.querySelector(".go").textContent="Davom etish"}
 function openHelp(){
  $("dlg").innerHTML=`<h2>Yordam</h2><p class="sub">Chipta bron qilish, narxni bilish yoki savollar bo'lsa, bizga yozing yoki qo'ng'iroq qiling.</p>
  <div class="btns" style="flex-direction:column">${TG?`<a class="p tgb" href="https://t.me/${esc(TG)}" target="_blank" rel="noopener">Telegram: @${esc(TG)}</a>`:""}${PHONE?`<a class="tgb2" href="tel:${esc(PHONE)}">Qo'ng'iroq: ${esc(phoneTxt(PHONE))}</a>`:""}<button type="button" id="dn">Yopish</button></div>`;
