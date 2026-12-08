@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uchamiz — aviachiptalar</title>
+<meta name="claude:search" content="Aviachipta qidiruv ilovasi prototipi, Aviasalesga o'xshash. Foydalanuvchi qayerdan va qayerga uchishini, sanani va yo'lovchilar sonini tanlaydi, reyslarni narx, tezlik va qulaylik bo'yicha saralaydi, filtrlar qo'llaydi va chiptani bron qiladi. Moviy osmon rangidagi sarlavha, oq chipta kartalari va to'q sariq urg'u.">
+<meta name="theme-color" content="#0a6fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uchamiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shoshilmaydigan, aniq, sayohatga undovchi
+   IDEA: aeroport tablosi + qog'oz bort chiptasi
+   PICTURE: osmon fonida qidiruv paneli, pastda chipta kartalari
+   COLOUR and TYPE: osmon ko'ki #0a6fd6, oq, to'q sariq #ff7a1a; Manrope
+   LAYOUT: chap ustunda filtrlar, o'ngda natijalar; telefonda ustma-ust */
+:root{color-scheme:light dark;--bg:light-dark(#f1f5fa,#0b1220);--card:light-dark(#fff,#141d2e);--ink:light-dark(#10223b,#e8eef7);--mute:light-dark(#5d6f86,#93a3b8);--line:light-dark(#dfe6ef,#26324a);--sky:#0a6fd6;--sky2:#0753a6;--acc:#ff7a1a;--ok:#1a9b5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%);color:#fff;padding:18px 0 34px;position:relative;overflow:hidden}
+.hero svg.clouds{position:absolute;inset:auto 0 0 0;width:100%;height:120px;opacity:.18;pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.logo b{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;color:var(--sky)}
+.cur{background:rgba(255,255,255,.16);border:0;border-radius:10px;padding:8px 12px;color:#fff}
+.cur option{color:#000}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0 0 20px;text-wrap:balance;font-weight:800}
+form.s{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:3px;background:var(--acc);padding:3px;border-radius:16px;position:relative;z-index:2}
+.f{background:var(--card);color:var(--ink);padding:8px 14px;display:flex;flex-direction:column;justify-content:center;min-height:62px}
+.f:first-child{border-radius:13px 0 0 13px}
+.f label{font-size:13px;color:var(--mute)}
+.f input,.f select{border:0;background:none;padding:2px 0;font-size:16px;font-weight:700;width:100%;outline:none}
+.swap{background:var(--card);border:0;width:44px;display:grid;place-items:center;color:var(--sky)}
+.go{border:0;background:var(--acc);color:#fff;font-weight:800;font-size:17px;padding:0 26px;border-radius:0 13px 13px 0}
+.go:hover{filter:brightness(1.07)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.quick button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:99px;padding:7px 14px;font-size:14px}
+.quick button:hover{background:rgba(255,255,255,.28)}
+@media(max-width:920px){form.s{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);border-radius:16px}
+ .f:first-child{border-radius:13px 0 0 0}.f:nth-child(3){border-radius:0 13px 0 0}
+ .f.d1,.f.d2,.f.pax{grid-column:span 3}.f.d1{grid-column:1/2}.f.d2{grid-column:2/4}.f.pax{grid-column:1/4}
+ .go{grid-column:1/4;border-radius:0 0 13px 13px;min-height:54px}}
+</style>
+<header class="hero">
+ <svg class="clouds" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 90 Q80 40 160 80 T340 70 Q420 30 520 75 T720 70 Q800 35 900 78 T1080 70 Q1140 50 1200 75 V120 H0Z"/></svg>
+ <div class="wrap">
+  <div class="top">
+   <div class="logo"><b><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></b>Uchamiz</div>
+   <select class="cur" id="cur" aria-label="Valyuta"><option value="UZS">so'm</option><option value="USD">USD</option></select>
+  </div>
+  <h1>Arzon aviachiptalarni bir zumda toping</h1>
+  <form class="s" id="sf">
+   <div class="f"><label for="from">Qayerdan</label><input id="from" list="cities" value="Toshkent" autocomplete="off" required></div>
+   <button type="button" class="swap" id="swap" aria-label="Almashtirish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+   <div class="f"><label for="to">Qayerga</label><input id="to" list="cities" value="Istanbul" autocomplete="off" required></div>
+   <div class="f d1"><label for="d1">Ketish</label><input type="date" id="d1" required></div>
+   <div class="f d2"><label for="d2">Qaytish</label><input type="date" id="d2"></div>
+   <div class="f pax"><label for="pax">Yo'lovchi, klass</label><select id="pax"><option value="1e">1 kishi, ekonom</option><option value="2e">2 kishi, ekonom</option><option value="3e">3 kishi, ekonom</option><option value="4e">4 kishi, ekonom</option><option value="1b">1 kishi, biznes</option><option value="2b">2 kishi, biznes</option></select></div>
+   <button class="go" type="submit">Topish</button>
+  </form>
+  <datalist id="cities"></datalist>
+  <div class="quick" id="quick"></div>
+ </div>
+</header>
+
+<style>
+.cal{margin:22px 0 6px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.cal button{flex:none;scroll-snap-align:start;min-width:96px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:center}
+.cal button small{display:block;color:var(--mute);font-size:13px}
+.cal button span{font-weight:800;white-space:nowrap}
+.cal button.low span{color:var(--ok)}
+.cal button.on{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky) inset}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;padding:14px 0 60px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--card);border-radius:16px;padding:18px;align-self:start;border:1px solid var(--line)}
+@media(min-width:821px){aside{position:sticky;top:14px}}
+aside h3{font-size:15px;margin:0 0 8px}
+aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.chk{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+.chk input{width:18px;height:18px;accent-color:var(--sky)}
+.chk em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--sky)}
+.rv{font-weight:700;font-size:15px}
+.reset{margin-top:16px;width:100%;border:1px solid var(--line);background:none;border-radius:10px;padding:10px;min-height:44px}
+details.fbox summary{display:none}
+@media(max-width:820px){details.fbox summary{display:block;font-weight:700;cursor:pointer;min-height:28px}details.fbox:not([open]) section{display:none}}
+</style>
+<div class="wrap">
+ <div class="cal" id="cal" aria-label="Narxlar kalendari"></div>
+ <div class="main">
+  <aside>
+   <details class="fbox" id="fbox" open>
+   <summary>Filtrlar</summary>
+   <section><h3>O'tkazishlar</h3><div id="fStops"></div></section>
+   <section><h3>Narx</h3><input type="range" id="fPrice" aria-label="Eng ko'p narx"><div class="rv" id="fPriceV"></div></section>
+   <section><h3>Ketish vaqti</h3><div id="fTime"></div></section>
+   <section><h3>Aviakompaniyalar</h3><div id="fAir"></div></section>
+   <section id="bagSec"><h3>Bagaj</h3><label class="chk"><input type="checkbox" id="fBag"> Faqat bagaj bilan</label></section>
+   <button class="reset" id="reset">Filtrlarni tozalash</button>
+   </details>
+  </aside>
+  <div>
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.tabs button{border:0;background:none;padding:10px 8px;text-align:left;border-right:1px solid var(--line);min-height:62px}
+.tabs button:last-child{border-right:0}
+.tabs button b{display:block;font-size:15px}
+.tabs button small{color:var(--mute);font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--sky);color:#fff}.tabs button.on small{color:#dbe9fb}
+.meta{color:var(--mute);font-size:14px;margin:0 0 10px}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.t{display:grid;grid-template-columns:200px minmax(0,1fr);background:var(--card);border-radius:16px;border:1px solid var(--line);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s}
+.t:hover{box-shadow:0 8px 28px rgba(16,34,59,.12)}
+.buy{padding:16px;border-right:2px dashed var(--line);display:flex;flex-direction:column;gap:8px;justify-content:center;position:relative}
+.buy::before,.buy::after{content:"";position:absolute;right:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.buy::before{top:-10px}.buy::after{bottom:-10px}
+.price{font-size:26px;font-weight:800;white-space:nowrap}
+.buy button,.buy a.bbtn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:800;min-height:44px;text-align:center;text-decoration:none}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:light-dark(#e6f6ee,#123526);color:var(--ok);width:max-content}
+.badge.fast{background:light-dark(#e7f0fd,#122a4a);color:var(--sky)}
+.info{padding:14px 18px}
+.al{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px;flex-wrap:wrap}
+.al i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:800}
+.al span{font-weight:600;color:var(--mute);font-size:13px}
+.leg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}
+.leg+.leg{border-top:1px solid var(--line)}
+.tm{font-size:22px;font-weight:800;white-space:nowrap}
+.tm small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.leg .tm:last-child{text-align:right}
+.mid{text-align:center;font-size:13px;color:var(--mute)}
+.mid .ln{height:2px;background:var(--line);margin:6px 0;position:relative}
+.mid .ln i{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--acc);transform:translateX(-50%)}
+.mid .st{color:var(--acc);font-weight:700}
+.mid .st.d{color:var(--ok)}
+.extras{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:600px){.t{grid-template-columns:minmax(0,1fr)}.buy{order:2;border-right:0;border-top:2px dashed var(--line);flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.buy::before,.buy::after{display:none}.tm{font-size:19px}.price{font-size:22px}}
+.empty{background:var(--card);border-radius:16px;padding:40px 20px;text-align:center;color:var(--mute);border:1px solid var(--line)}
+.more{width:100%;min-height:48px;border:1px solid var(--sky);color:var(--sky);background:none;border-radius:12px;font-weight:700}
+</style>
+   <div class="tabs" id="tabs">
+    <button data-s="cheap" class="on"><b>Eng arzon</b><small id="tc"></small></button>
+    <button data-s="fast"><b>Eng tez</b><small id="tf"></small></button>
+    <button data-s="best"><b>Tavsiya</b><small id="tb"></small></button>
+   </div>
+   <p class="meta" id="meta"></p>
+   <p class="note" id="note">Namunaviy ma'lumotlar: reyslar va narxlar haqiqiy emas, prototip uchun yaratilgan.</p>
+   <div id="list"></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,15,30,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.ov.on{display:flex}
+.dlg{background:var(--card);border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.dlg h2{margin:0 0 4px;font-size:24px;line-height:1.15}
+.dlg .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label{font-size:13px;color:var(--mute)}
+.fld input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sum{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:6px;gap:10px;flex-wrap:wrap}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btns button{flex:1;min-height:48px;border-radius:12px;font-weight:800;border:1px solid var(--line);background:none}
+.btns .p{background:var(--acc);border-color:var(--acc);color:#fff}
+.err{color:#d23a2a;font-size:14px;min-height:20px}
+.okic{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.code{font-size:28px;font-weight:800;letter-spacing:2px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+
+<script src="config.js" onerror="window.UCHAMIZ_CONFIG={}"></script>
+<script>
+{
+const CITIES=[["Toshkent","TAS"],["Samarqand","SKD"],["Buxoro","BHK"],["Namangan","NMA"],["Farg'ona","FEG"],["Urganch","UGC"],["Nukus","NCU"],["Termiz","TMJ"],["Moskva","MOW"],["Sankt-Peterburg","LED"],["Istanbul","IST"],["Dubay","DXB"],["Olmaota","ALA"],["Bishkek","FRU"],["Seul","ICN"],["Antaliya","AYT"],["Jidda","JED"],["Madina","MED"],["Qozon","KZN"],["Yekaterinburg","SVX"],["Novosibirsk","OVB"],["London","LHR"],["Frankfurt","FRA"],["Dehli","DEL"],["Pekin","PEK"],["Tbilisi","TBS"],["Boku","GYD"],["Sharm-ash-Shayx","SSH"]];
+const AIR=[["HY","Uzbekistan Airways","#0b5aa8"],["C6","Centrum Air","#d6372b"],["QH","Qanot Sharq","#2b8a5e"],["TK","Turkish Airlines","#c8102e"],["FZ","flydubai","#e05a10"],["SU","Aeroflot","#16367a"],["KC","Air Astana","#7d6a3c"],["PC","Pegasus","#f2a900"],["KE","Korean Air","#3a7bc8"],["J2","AZAL","#1d4e89"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const MON=["yan","fev","mar","apr","may","iyun","iyul","avg","sen","okt","noy","dek"],WD=["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"];
+const fmtD=d=>d.getDate()+" "+MON[d.getMonth()]+", "+WD[d.getDay()].toLowerCase();
+const CFG=window.UCHAMIZ_CONFIG||{},API=String(CFG.API_URL||"").replace(/\/+$/,""),RATE=+CFG.USD_RATE||12650;
+const AIRN=Object.fromEntries(AIR.map(a=>[a[0],a]));
+const colorFor=c=>{let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h} 55% 40%)`};
+const minsOf=s=>{const m=/T(\d{2}):(\d{2})/.exec(s||"");return m?+m[1]*60+ +m[2]:0};
+const dayOf=s=>parse(String(s).slice(0,10));
+const qcode=n=>{const c=CITIES.find(x=>x[0].toLowerCase()===n.trim().toLowerCase());return c?c[1]:n.trim()};
+async function api(path,params){const r=await fetch(API+path+"?"+new URLSearchParams(params));const d=await r.json().catch(()=>({error:"Server javobi noto'g'ri"}));if(!r.ok||d.error)throw new Error(d.error||("Xato "+r.status));return d}
+function mapReal(d,pax){const k=d.currency==="usd"?RATE:1;return (d.data||[]).map((t,i)=>{const al=AIRN[t.airline]||[t.airline||"?",t.airline||"Aviakompaniya",colorFor(t.airline||"x")];
+ const o={dep:minsOf(t.departure_at),d:t.duration_to||0,via:Array(t.transfers||0).fill(""),date:dayOf(t.departure_at),fromC:t.origin_airport,toC:t.destination_airport,real:1};
+ const bk=t.return_at?{dep:minsOf(t.return_at),d:t.duration_back||0,via:Array(t.return_transfers||0).fill(""),date:dayOf(t.return_at),fromC:t.destination_airport,toC:t.origin_airport,real:1}:null;
+ const unit=Math.round(t.price*k);return{id:i,al,stops:Math.min(2,t.transfers||0),o,bk,price:unit*pax,unit,bag:null,seats:99,link:t.link,flight:t.flight}})}
+let cur="UZS";
+const money=v=>cur==="USD"?"$"+Math.round(v/RATE).toLocaleString("en-US"):Math.round(v/1000)*1000>0?(Math.round(v/1000)*1000).toLocaleString("ru-RU").replace(/,/g," ")+" so'm":"";
+const dur=m=>!m?"—":Math.floor(m/60)+" soat "+(m%60?m%60+" daq":"");
+const hhmm=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const code=n=>{const c=CITIES.find(x=>x[0].toLowerCase()===n.trim().toLowerCase());return c?c[1]:n.trim().slice(0,3).toUpperCase()};
+const HUBS=["IST","DXB","MOW","ALA","GYD"];
+function baseFor(a,b){const r=rng([a,b].sort().join("-"));return{min:Math.round(130+r()*260),price:900000+r()*3600000}}
+
+function gen(from,to,date,ret,cls,pax){
+ const A=code(from),B=code(to),b=baseFor(A,B),r=rng(A+B+date+(ret||""));
+ const n=10+Math.floor(r()*9),out=[];
+ for(let i=0;i<n;i++){
+  const al=AIR[Math.floor(r()*AIR.length)],stops=r()<.45?0:r()<.8?1:2;
+  const mk=()=>{const dep=Math.floor(r()*96)*15,lay=stops?stops*(70+Math.floor(r()*300)):0,d=Math.round(b.min*(0.92+r()*.18))+lay+stops*30;
+   const hubs=HUBS.filter(h=>h!==A&&h!==B),via=[];for(let k=0;k<stops;k++){let h;do{h=hubs[Math.floor(r()*hubs.length)]}while(via.includes(h));via.push(h)}return{dep,d,via,lay}};
+  const o=mk(),bk=ret?mk():null;
+  let p=b.price*(0.72+r()*.75)*(stops?0.82:1.08)*(ret?1.85:1);
+  if(cls==="b")p*=3.1;
+  const bag=r()<.62;if(!bag)p*=.9;
+  out.push({id:i,al,stops,o,bk,price:Math.round(p)*pax,unit:Math.round(p),bag,seats:1+Math.floor(r()*9)});
+ }
+ return out;
+}
+
+const S={list:[],sort:"cheap",stops:new Set([0,1,2]),air:new Set(),maxP:0,times:new Set([0,1,2,3]),bag:false,show:8,q:null,tok:0};
+if(API){$("bagSec").hidden=true;$("note").textContent="Narxlar Aviasales ma'lumotlaridan (oxirgi kunlarda topilgan eng arzon chiptalar). Aniq narx va bagaj shartlari sotib olish sahifasida ko'rinadi. Kalendarda bir tomonga narxlar."}
+try{const saved=JSON.parse(localStorage.getItem("uchamiz-q")||"null");if(saved){$("from").value=saved.from;$("to").value=saved.to}}catch(e){}
+
+$("cities").innerHTML=CITIES.map(c=>`<option value="${esc(c[0])}">${c[1]}</option>`).join("");
+const QUICK=[["Toshkent","Istanbul"],["Toshkent","Moskva"],["Toshkent","Dubay"],["Samarqand","Moskva"],["Toshkent","Seul"],["Toshkent","Jidda"]];
+$("quick").innerHTML=QUICK.map((q,i)=>`<button type="button" data-i="${i}">${esc(q[0])} → ${esc(q[1])}</button>`).join("");
+$("quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=QUICK[b.dataset.i];$("from").value=q[0];$("to").value=q[1];search()};
+const today=new Date();const t1=new Date(today);t1.setDate(t1.getDate()+10);
+$("d1").value=ymd(t1);$("d1").min=ymd(today);$("d2").min=ymd(today);
+$("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a};
+$("d1").onchange=()=>{$("d2").min=$("d1").value;if($("d2").value&&$("d2").value<$("d1").value)$("d2").value=""};
+$("sf").onsubmit=e=>{e.preventDefault();search()};
+$("cur").onchange=()=>{cur=$("cur").value;buildFilters(true);render();renderCal()};
+
+async function search(){
+ const from=$("from").value.trim(),to=$("to").value.trim();
+ if(!from||!to||from.toLowerCase()===to.toLowerCase()){$("list").innerHTML=`<div class="empty">Jo'nash va borish shaharlari har xil bo'lishi kerak.</div>`;return}
+ const pv=$("pax").value,tok=++S.tok;
+ S.q={from,to,d1:$("d1").value,d2:$("d2").value,pax:+pv[0],cls:pv[1]};
+ try{localStorage.setItem("uchamiz-q",JSON.stringify({from,to}))}catch(e){}
+ if(API){
+  $("list").innerHTML=`<div class="empty">Reyslar qidirilmoqda…</div>`;$("meta").textContent="";
+  renderCal();
+  try{const d=await api("/api/prices",{origin:qcode(from),destination:qcode(to),depart:S.q.d1,return:S.q.d2||"",currency:"usd"});if(tok!==S.tok)return;S.list=mapReal(d,S.q.pax)}
+  catch(e){if(tok!==S.tok)return;S.list=[];$("list").innerHTML=`<div class="empty">Xatolik: ${esc(e.message)}</div>`;return}
+  if(!S.list.length){$("list").innerHTML=`<div class="empty">Bu sanaga narxlar topilmadi. Kalendardan boshqa kunni tanlab ko'ring.</div>`;$("meta").textContent="";return}
+ }else S.list=gen(from,to,S.q.d1,S.q.d2,S.q.cls,S.q.pax);
+ S.show=8;S.stops=new Set([0,1,2]);S.times=new Set([0,1,2,3]);S.bag=false;$("fBag").checked=false;
+ S.air=new Set(S.list.map(x=>x.al[0]));
+ buildFilters();if(!API)renderCal();render();
+ $("cal").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function renderCal(){
+ if(!S.q)return;const c=parse(S.q.d1),t0=new Date(today.getFullYear(),today.getMonth(),today.getDate()),days=[],tok=S.tok;
+ for(let k=-3;k<=3;k++){const d=new Date(c);d.setDate(d.getDate()+k);if(d>=t0)days.push(d)}
+ let items;
+ if(API){
+  const months=[...new Set(days.map(d=>ymd(d).slice(0,7)))];
+  try{const res=await Promise.all(months.map(m=>api("/api/calendar",{origin:qcode(S.q.from),destination:qcode(S.q.to),month:m,currency:"usd"})));
+   if(tok!==S.tok)return;const map=Object.assign({},...res.map(r=>r.days||{})),k=res[0]&&res[0].currency==="usd"?RATE:1;
+   items=days.map(d=>({d,p:map[ymd(d)]!=null?Math.round(map[ymd(d)]*k)*S.q.pax:null,on:ymd(d)===S.q.d1}))}
+  catch(e){$("cal").innerHTML="";return}
+ }else items=days.map(d=>{const l=gen(S.q.from,S.q.to,ymd(d),S.q.d2,S.q.cls,S.q.pax);return{d,p:Math.min(...l.map(x=>x.price)),on:ymd(d)===S.q.d1}});
+ const ps=items.filter(x=>x.p!=null).map(x=>x.p),lo=ps.length?Math.min(...ps):-1;
+ $("cal").innerHTML=items.map(x=>`<button data-d="${ymd(x.d)}" class="${x.on?"on":""} ${x.p===lo?"low":""}"><small>${esc(fmtD(x.d))}</small><span>${x.p!=null?money(x.p):"—"}</span></button>`).join("");
+}
+$("cal").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("d1").value=b.dataset.d;if($("d2").value&&$("d2").value<b.dataset.d)$("d2").value="";search()};
+
+const TIMES=["Tun (00–06)","Ertalab (06–12)","Kunduzi (12–18)","Kechqurun (18–24)"];
+function buildFilters(keep){
+ const L=S.list,max=Math.max(...L.map(x=>x.price)),min=Math.min(...L.map(x=>x.price));
+ if(!keep)S.maxP=max;
+ $("fPrice").min=min;$("fPrice").max=max;$("fPrice").step=Math.max(1,Math.round((max-min)/100));$("fPrice").value=S.maxP;
+ $("fPriceV").textContent=money(S.maxP)+" gacha";
+ const cnt=(f)=>L.filter(f).length;
+ const minFor=f=>{const a=L.filter(f).map(x=>x.price);return a.length?money(Math.min(...a)):"—"};
+ $("fStops").innerHTML=[["To'g'ridan-to'g'ri",0],["1 ta o'tkazish",1],["2 ta o'tkazish",2]].map(([t,v])=>`<label class="chk"><input type="checkbox" data-v="${v}" ${S.stops.has(v)?"checked":""}> ${t}<em>${minFor(x=>x.stops===v)}</em></label>`).join("");
+ $("fTime").innerHTML=TIMES.map((t,i)=>`<label class="chk"><input type="checkbox" data-v="${i}" ${S.times.has(i)?"checked":""}> ${t}<em>${cnt(x=>Math.floor(x.o.dep/360)===i)}</em></label>`).join("");
+ const als=[...new Map(L.map(x=>[x.al[0],x.al])).values()];
+ $("fAir").innerHTML=als.map(a=>`<label class="chk"><input type="checkbox" data-v="${a[0]}" ${S.air.has(a[0])?"checked":""}> ${esc(a[1])}<em>${minFor(x=>x.al[0]===a[0])}</em></label>`).join("");
+}
+$("fStops").onchange=e=>{const v=+e.target.dataset.v;e.target.checked?S.stops.add(v):S.stops.delete(v);S.show=8;render()};
+$("fTime").onchange=e=>{const v=+e.target.dataset.v;e.target.checked?S.times.add(v):S.times.delete(v);S.show=8;render()};
+$("fAir").onchange=e=>{const v=e.target.dataset.v;e.target.checked?S.air.add(v):S.air.delete(v);S.show=8;render()};
+$("fPrice").oninput=e=>{S.maxP=+e.target.value;$("fPriceV").textContent=money(S.maxP)+" gacha";render()};
+$("fBag").onchange=e=>{S.bag=e.target.checked;render()};
+$("reset").onclick=()=>{S.stops=new Set([0,1,2]);S.times=new Set([0,1,2,3]);S.air=new Set(S.list.map(x=>x.al[0]));S.bag=false;$("fBag").checked=false;buildFilters();render()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sort=b.dataset.s;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));render()};
+if(innerWidth<=820)$("fbox").open=false;
+
+const total=x=>x.o.d+(x.bk?x.bk.d:0);
+const score=(x,mp,md)=>x.price/mp+total(x)/md*.8+(x.bag?0:.08);
+function legHTML(l,from,to,date){
+ date=l.date||date;
+ const arr=l.dep+l.d,dd=new Date(date);dd.setDate(dd.getDate()+Math.floor(arr/1440));
+ const dots=l.via.map((v,i)=>`<i style="left:${(i+1)/(l.via.length+1)*100}%"></i>`).join("");
+ const named=l.via.filter(Boolean);
+ const st=l.via.length?l.via.length+" o'tkazish"+(named.length?": "+named.join(", "):""):"To'g'ridan-to'g'ri";
+ const right=l.real?`<div class="tm">${esc(l.toC||code(to))}<small>yetib borish</small></div>`:`<div class="tm">${hhmm(arr)}<small>${esc(code(to))} · ${esc(fmtD(dd))}</small></div>`;
+ return `<div class="leg"><div class="tm">${hhmm(l.dep)}<small>${esc(l.fromC||code(from))} · ${esc(fmtD(date))}</small></div>
+ <div class="mid">${dur(l.d)}<div class="ln">${dots}</div><span class="st ${l.via.length?"":"d"}">${esc(st)}</span></div>
+ ${right}</div>`;
+}
+function render(){
+ if(!S.q)return;
+ const L=S.list.filter(x=>S.stops.has(x.stops)&&S.air.has(x.al[0])&&x.price<=S.maxP&&S.times.has(Math.floor(x.o.dep/360))&&(!S.bag||x.bag));
+ const all=S.list,mp=Math.min(...all.map(x=>x.price)),md=Math.min(...all.map(total));
+ const cheap=[...L].sort((a,b)=>a.price-b.price),fast=[...L].sort((a,b)=>total(a)-total(b)),best=[...L].sort((a,b)=>score(a,mp,md)-score(b,mp,md));
+ $("tc").textContent=cheap[0]?money(cheap[0].price):"—";$("tf").textContent=fast[0]?dur(total(fast[0])):"—";$("tb").textContent=best[0]?money(best[0].price):"—";
+ const R={cheap,fast,best}[S.sort];
+ const d1=parse(S.q.d1),d2=S.q.d2?parse(S.q.d2):null;
+ $("meta").textContent=`${S.q.from} → ${S.q.to}${d2?" va qaytish":""} · ${fmtD(d1)}${d2?" – "+fmtD(d2):""} · ${S.q.pax} yo'lovchi · ${R.length} ta reys`;
+ if(!R.length){$("list").innerHTML=`<div class="empty">Bu filtrlarga mos reys yo'q. Filtrlarni yumshatib ko'ring.</div>`;return}
+ const c0=cheap[0]?.id,f0=fast[0]?.id;
+ $("list").innerHTML=R.slice(0,S.show).map(x=>`<article class="t">
+  <div class="buy">${x.id===c0?'<span class="badge">Eng arzon</span>':x.id===f0?'<span class="badge fast">Eng tez</span>':""}
+   <div class="price">${money(x.price)}</div>
+   ${x.link?`<a class="bbtn" href="${esc(x.link)}" target="_blank" rel="noopener">Sotib olish</a>`:`<button data-id="${x.id}">Tanlash</button>`}</div>
+  <div class="info"><div class="al"><i style="background:${x.al[2]}">${x.al[0]}</i>${esc(x.al[1])}<span>${x.seats<4?"· "+x.seats+" ta joy qoldi":""}</span></div>
+   ${legHTML(x.o,S.q.from,S.q.to,d1)}${x.bk?legHTML(x.bk,S.q.to,S.q.from,d2):""}
+   <div class="extras">${x.flight?`<span>Reys ${esc(x.al[0])} ${esc(x.flight)}</span>`:""}<span>${x.bag==null?"Bagaj shartlari sotib olishda":x.bag?"Bagaj 23 kg kiradi":"Faqat qo'l yuki"}</span><span>${x.link?"Ekonom klass narxi":S.q.cls==="b"?"Biznes klass":"Ekonom klass"}</span>${S.q.pax>1?`<span>1 kishi: ${money(x.unit)}</span>`:""}</div></div>
+ </article>`).join("")+(R.length>S.show?`<button class="more" id="more">Yana ${Math.min(8,R.length-S.show)} ta reys ko'rsatish</button>`:"");
+}
+$("list").onclick=e=>{if(e.target.id==="more"){S.show+=8;render();return}const b=e.target.closest("button[data-id]");if(b)openBook(S.list.find(x=>x.id==b.dataset.id))};
+
+function close(){$("ov").classList.remove("on")}
+$("ov").onclick=e=>{if(e.target.id==="ov")close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+function openBook(x){
+ const q=S.q,pf=Array.from({length:q.pax},(_,i)=>`<div class="row2"><div class="fld"><label for="fn${i}">${i+1}-yo'lovchi ismi (lotincha)</label><input id="fn${i}" autocomplete="given-name"></div><div class="fld"><label for="ln${i}">Familiya</label><input id="ln${i}" autocomplete="family-name"></div></div>`).join("");
+ $("dlg").innerHTML=`<h2>${esc(q.from)} → ${esc(q.to)}</h2><p class="sub">${esc(x.al[1])} · ${hhmm(x.o.dep)} · ${esc(fmtD(parse(q.d1)))}${x.bk?" · qaytish "+esc(fmtD(parse(q.d2))):""}</p>
+ <form id="bf">${pf}<div class="row2"><div class="fld"><label for="ph">Telefon</label><input id="ph" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel"></div><div class="fld"><label for="em">Email</label><input id="em" type="email" autocomplete="email"></div></div>
+ <div class="err" id="err"></div>
+ <div class="sum"><span>Jami, ${q.pax} yo'lovchi</span><span class="price">${money(x.price)}</span></div>
+ <div class="btns"><button type="button" id="cx">Bekor qilish</button><button class="p" type="submit">Bron qilish</button></div></form>`;
+ $("ov").classList.add("on");$("fn0").focus();
+ $("cx").onclick=close;
+ $("bf").onsubmit=e=>{e.preventDefault();
+  for(let i=0;i<q.pax;i++){if(!/^[A-Za-z' -]{2,}$/.test($("fn"+i).value.trim())||!/^[A-Za-z' -]{2,}$/.test($("ln"+i).value.trim())){$("err").textContent="Ism va familiyani lotin harflarida kiriting (pasportdagidek).";return}}
+  if($("ph").value.replace(/\D/g,"").length<9){$("err").textContent="Telefon raqamini to'liq kiriting.";return}
+  const pnr=Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+  $("dlg").innerHTML=`<div class="okic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg></div>
+  <h2 style="text-align:center">Bron yaratildi</h2><p class="sub" style="text-align:center">Bu prototip: haqiqiy chipta sotib olinmadi va to'lov olinmadi.</p>
+  <div class="code">${pnr}</div><p class="sub" style="text-align:center">${esc(q.from)} → ${esc(q.to)} · ${esc(x.al[1])} · ${money(x.price)}</p>
+  <div class="btns"><button class="p" type="button" id="dn">Yopish</button></div>`;
+  $("dn").onclick=close;
+ };
+}
+let pt;
+const baseOpts=CITIES.map(c=>`<option value="${esc(c[0])}">${c[1]}</option>`).join("");
+for(const inp of [$("from"),$("to")])inp.addEventListener("input",()=>{if(!API)return;clearTimeout(pt);const v=inp.value.trim();if(v.length<2)return;
+ pt=setTimeout(async()=>{try{const a=await api("/api/places",{term:v});const known=new Set(CITIES.map(c=>c[1]));
+  $("cities").innerHTML=baseOpts+a.filter(x=>!known.has(x.code)).map(x=>`<option value="${esc(x.code)}">${esc(x.name)}${x.country?", "+esc(x.country):""}</option>`).join("")}catch(e){}},300)});
+if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+search();
+}
+</script>
+</body>
+</html>
