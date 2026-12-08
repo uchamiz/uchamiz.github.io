@@ -63,7 +63,7 @@ form.s{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.3fr) m
  <div class="wrap">
   <div class="top">
    <div class="logo"><b><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></b>Uchamiz</div>
-   <select class="cur" id="cur" aria-label="Valyuta"><option value="UZS">so'm</option><option value="USD">USD</option></select>
+   <div style="display:flex;gap:8px"><button class="hbtn" id="help2" type="button">Yordam</button><select class="cur" id="cur" aria-label="Valyuta"><option value="UZS">so'm</option><option value="USD">USD</option></select></div>
   </div>
   <h1>Arzon aviachiptalarni bir zumda toping</h1>
   <form class="s" id="sf">
@@ -132,6 +132,7 @@ details.fbox summary{display:none}
 .buy::before,.buy::after{content:"";position:absolute;right:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
 .buy::before{top:-10px}.buy::after{bottom:-10px}
 .price{font-size:26px;font-weight:800;white-space:nowrap}
+.price .dan{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}
 .buy button,.buy a.bbtn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:800;min-height:44px;text-align:center;text-decoration:none}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:light-dark(#e6f6ee,#123526);color:var(--ok);width:max-content}
 .badge.fast{background:light-dark(#e7f0fd,#122a4a);color:var(--sky)}
@@ -160,8 +161,8 @@ details.fbox summary{display:none}
     <button data-s="best"><b>Tavsiya</b><small id="tb"></small></button>
    </div>
    <p class="meta" id="meta"></p>
-   <p class="note" id="note">Namunaviy ma'lumotlar: reyslar va narxlar haqiqiy emas, prototip uchun yaratilgan.</p>
-   <div id="list"></div>
+   <p class="note" id="note">Hozircha namunaviy narxlar ko'rsatilmoqda. Aniq narx va bron uchun «Bron qilish» tugmasini bosing, operator siz bilan bog'lanadi.</p>
+   <div id="list" style="padding-bottom:70px"></div>
   </div>
  </div>
 </div>
@@ -180,10 +181,15 @@ details.fbox summary{display:none}
 .btns{display:flex;gap:10px;margin-top:16px}
 .btns button{flex:1;min-height:48px;border-radius:12px;font-weight:800;border:1px solid var(--line);background:none}
 .btns .p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns a{flex:1;min-height:48px;border-radius:12px;font-weight:800;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line);color:inherit}
+.btns a.tgb{background:#229ed9;border-color:#229ed9;color:#fff}
+.fab{position:fixed;right:16px;bottom:16px;z-index:40;border:0;border-radius:99px;background:#229ed9;color:#fff;font-weight:800;padding:0 18px 0 14px;min-height:52px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.hbtn{background:rgba(255,255,255,.16);border:0;border-radius:10px;padding:8px 12px;color:#fff;min-height:40px}
 .err{color:#d23a2a;font-size:14px;min-height:20px}
 .okic{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
 .code{font-size:28px;font-weight:800;letter-spacing:2px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0}
 </style>
+<button class="fab" id="help" type="button" aria-label="Telegram orqali bog'lanish"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>Bron va yordam</button>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
 <script src="config.js" onerror="window.UCHAMIZ_CONFIG={}"></script>
@@ -235,7 +241,7 @@ function gen(from,to,date,ret,cls,pax){
 }
 
 const S={list:[],sort:"cheap",stops:new Set([0,1,2]),air:new Set(),maxP:0,times:new Set([0,1,2,3]),bag:false,show:8,q:null,tok:0};
-if(API){$("bagSec").hidden=true;$("note").textContent="Narxlar Aviasales ma'lumotlaridan (oxirgi kunlarda topilgan eng arzon chiptalar). Aniq narx va bagaj shartlari sotib olish sahifasida ko'rinadi. Kalendarda bir tomonga narxlar."}
+if(API){$("bagSec").hidden=true;$("note").textContent="Narxlar Aviasales ma'lumotlaridan, oxirgi kunlarda topilgan eng arzon chiptalar. Yakuniy narxni operator tasdiqlaydi. Kalendarda bir tomonga narxlar."}
 try{const saved=JSON.parse(localStorage.getItem("uchamiz-q")||"null");if(saved){$("from").value=saved.from;$("to").value=saved.to}}catch(e){}
 
 $("cities").innerHTML=CITIES.map(c=>`<option value="${esc(c[0])}">${c[1]}</option>`).join("");
@@ -332,11 +338,11 @@ function render(){
  const c0=cheap[0]?.id,f0=fast[0]?.id;
  $("list").innerHTML=R.slice(0,S.show).map(x=>`<article class="t">
   <div class="buy">${x.id===c0?'<span class="badge">Eng arzon</span>':x.id===f0?'<span class="badge fast">Eng tez</span>':""}
-   <div class="price">${money(x.price)}</div>
-   ${x.link?`<a class="bbtn" href="${esc(x.link)}" target="_blank" rel="noopener">Sotib olish</a>`:`<button data-id="${x.id}">Tanlash</button>`}</div>
+   <div class="price">${money(x.price)}<small class="dan">dan</small></div>
+   <button data-id="${x.id}">Bron qilish</button></div>
   <div class="info"><div class="al"><i style="background:${x.al[2]}">${x.al[0]}</i>${esc(x.al[1])}<span>${x.seats<4?"· "+x.seats+" ta joy qoldi":""}</span></div>
    ${legHTML(x.o,S.q.from,S.q.to,d1)}${x.bk?legHTML(x.bk,S.q.to,S.q.from,d2):""}
-   <div class="extras">${x.flight?`<span>Reys ${esc(x.al[0])} ${esc(x.flight)}</span>`:""}<span>${x.bag==null?"Bagaj shartlari sotib olishda":x.bag?"Bagaj 23 kg kiradi":"Faqat qo'l yuki"}</span><span>${x.link?"Ekonom klass narxi":S.q.cls==="b"?"Biznes klass":"Ekonom klass"}</span>${S.q.pax>1?`<span>1 kishi: ${money(x.unit)}</span>`:""}</div></div>
+   <div class="extras">${x.flight?`<span>Reys ${esc(x.al[0])} ${esc(x.flight)}</span>`:""}<span>${x.bag==null?"Bagajni operatordan so'rang":x.bag?"Bagaj 23 kg kiradi":"Faqat qo'l yuki"}</span><span>${S.q.cls==="b"&&!x.link?"Biznes klass":"Ekonom klass"}</span>${S.q.pax>1?`<span>1 kishi: ${money(x.unit)}</span>`:""}</div></div>
  </article>`).join("")+(R.length>S.show?`<button class="more" id="more">Yana ${Math.min(8,R.length-S.show)} ta reys ko'rsatish</button>`:"");
 }
 $("list").onclick=e=>{if(e.target.id==="more"){S.show+=8;render();return}const b=e.target.closest("button[data-id]");if(b)openBook(S.list.find(x=>x.id==b.dataset.id))};
@@ -344,26 +350,50 @@ $("list").onclick=e=>{if(e.target.id==="more"){S.show+=8;render();return}const b
 function close(){$("ov").classList.remove("on")}
 $("ov").onclick=e=>{if(e.target.id==="ov")close()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+const TG=String(CFG.TELEGRAM||"").replace(/^@/,""),PHONE=String(CFG.PHONE||"");
+const phoneTxt=p=>{const d=p.replace(/\D/g,"");return d.length===12?`+${d.slice(0,3)} ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10)}`:p};
 function openBook(x){
- const q=S.q,pf=Array.from({length:q.pax},(_,i)=>`<div class="row2"><div class="fld"><label for="fn${i}">${i+1}-yo'lovchi ismi (lotincha)</label><input id="fn${i}" autocomplete="given-name"></div><div class="fld"><label for="ln${i}">Familiya</label><input id="ln${i}" autocomplete="family-name"></div></div>`).join("");
- $("dlg").innerHTML=`<h2>${esc(q.from)} → ${esc(q.to)}</h2><p class="sub">${esc(x.al[1])} · ${hhmm(x.o.dep)} · ${esc(fmtD(parse(q.d1)))}${x.bk?" · qaytish "+esc(fmtD(parse(q.d2))):""}</p>
- <form id="bf">${pf}<div class="row2"><div class="fld"><label for="ph">Telefon</label><input id="ph" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel"></div><div class="fld"><label for="em">Email</label><input id="em" type="email" autocomplete="email"></div></div>
+ const q=S.q,d1=x.o.date||parse(q.d1),d2=x.bk?(x.bk.date||parse(q.d2)):null;
+ let saved={};try{saved=JSON.parse(localStorage.getItem("uchamiz-me")||"{}")}catch(e){}
+ $("dlg").innerHTML=`<h2>${esc(q.from)} → ${esc(q.to)}</h2><p class="sub">${esc(x.al[1])}${x.flight?" "+esc(x.al[0])+" "+esc(x.flight):""} · ${hhmm(x.o.dep)} · ${esc(fmtD(d1))}${d2?" · qaytish "+esc(fmtD(d2)):""}</p>
+ <form id="bf"><div class="fld"><label for="nm">Ismingiz</label><input id="nm" autocomplete="name" value="${esc(saved.nm||"")}"></div>
+ <div class="fld"><label for="ph">Telefon raqamingiz</label><input id="ph" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" value="${esc(saved.ph||"")}"></div>
+ <div class="fld"><label for="cm">Izoh (ixtiyoriy)</label><input id="cm" placeholder="Masalan: bagaj kerak, bolalar bor"></div>
  <div class="err" id="err"></div>
- <div class="sum"><span>Jami, ${q.pax} yo'lovchi</span><span class="price">${money(x.price)}</span></div>
- <div class="btns"><button type="button" id="cx">Bekor qilish</button><button class="p" type="submit">Bron qilish</button></div></form>`;
- $("ov").classList.add("on");$("fn0").focus();
+ <div class="sum"><span>Taxminiy narx, ${q.pax} yo'lovchi</span><span class="price">${money(x.price)}</span></div>
+ <p class="sub" style="margin:8px 0 0;font-size:14px">Aniq narxni operator tekshirib, sizga xabar beradi. To'lov bron tasdiqlangach olinadi.</p>
+ <div class="btns"><button type="button" id="cx">Bekor qilish</button><button class="p" type="submit">Telegram orqali yuborish</button></div></form>`;
+ $("ov").classList.add("on");$("nm").focus();
  $("cx").onclick=close;
  $("bf").onsubmit=e=>{e.preventDefault();
-  for(let i=0;i<q.pax;i++){if(!/^[A-Za-z' -]{2,}$/.test($("fn"+i).value.trim())||!/^[A-Za-z' -]{2,}$/.test($("ln"+i).value.trim())){$("err").textContent="Ism va familiyani lotin harflarida kiriting (pasportdagidek).";return}}
-  if($("ph").value.replace(/\D/g,"").length<9){$("err").textContent="Telefon raqamini to'liq kiriting.";return}
-  const pnr=Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+  const nm=$("nm").value.trim(),ph=$("ph").value.trim(),cm=$("cm").value.trim();
+  if(nm.length<2){$("err").textContent="Ismingizni yozing.";return}
+  if(ph.replace(/\D/g,"").length<9){$("err").textContent="Telefon raqamini to'liq kiriting.";return}
+  try{localStorage.setItem("uchamiz-me",JSON.stringify({nm,ph}))}catch(e){}
+  const lines=["Assalomu alaykum! Chipta bron qilmoqchiman.","",
+   `✈️ ${q.from} → ${q.to}${d2?" (borib-kelish)":""}`,
+   `📅 Ketish: ${fmtD(d1)}, ${hhmm(x.o.dep)}`+(d2?`\n📅 Qaytish: ${fmtD(d2)}, ${hhmm(x.bk.dep)}`:""),
+   `🛫 ${x.al[1]}${x.flight?" "+x.al[0]+" "+x.flight:""}, ${x.stops?x.stops+" ta o'tkazish":"to'g'ridan-to'g'ri"}`,
+   `👥 ${q.pax} yo'lovchi, ${q.cls==="b"?"biznes":"ekonom"}`,
+   `💰 Ilovadagi narx: ${money(x.price)}`,"",
+   `👤 ${nm}`,`📞 ${ph}`].concat(cm?[`📝 ${cm}`]:[]);
+  const msg=lines.join("\n"),url=`https://t.me/${encodeURIComponent(TG)}?text=${encodeURIComponent(msg)}`;
   $("dlg").innerHTML=`<div class="okic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg></div>
-  <h2 style="text-align:center">Bron yaratildi</h2><p class="sub" style="text-align:center">Bu prototip: haqiqiy chipta sotib olinmadi va to'lov olinmadi.</p>
-  <div class="code">${pnr}</div><p class="sub" style="text-align:center">${esc(q.from)} → ${esc(q.to)} · ${esc(x.al[1])} · ${money(x.price)}</p>
-  <div class="btns"><button class="p" type="button" id="dn">Yopish</button></div>`;
+  <h2 style="text-align:center">Deyarli tayyor</h2><p class="sub" style="text-align:center">Telegram ochiladi, xabar tayyor bo'ladi. Faqat <b>Yuborish</b> tugmasini bosing.</p>
+  <div class="btns" style="flex-direction:column"><a class="p tgb" href="${esc(url)}" target="_blank" rel="noopener">Telegram'ni ochish</a>
+  <button type="button" id="cp">Xabarni nusxalash</button>${PHONE?`<a class="tgb2" href="tel:${esc(PHONE)}">Qo'ng'iroq qilish: ${esc(phoneTxt(PHONE))}</a>`:""}<button type="button" id="dn">Yopish</button></div>
+  <p class="sub" id="cpm" style="text-align:center;margin-top:10px"></p>`;
   $("dn").onclick=close;
+  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(msg);$("cpm").textContent=`Nusxalandi. Telegram'da @${TG} ga yuboring.`}catch(e){$("cpm").textContent=`Nusxalab bo'lmadi. @${TG} ga yozing.`}};
+  try{window.open(url,"_blank")}catch(e){}
  };
 }
+function openHelp(){
+ $("dlg").innerHTML=`<h2>Yordam</h2><p class="sub">Chipta bron qilish, narxni bilish yoki savollar bo'lsa, bizga yozing yoki qo'ng'iroq qiling.</p>
+ <div class="btns" style="flex-direction:column">${TG?`<a class="p tgb" href="https://t.me/${esc(TG)}" target="_blank" rel="noopener">Telegram: @${esc(TG)}</a>`:""}${PHONE?`<a class="tgb2" href="tel:${esc(PHONE)}">Qo'ng'iroq: ${esc(phoneTxt(PHONE))}</a>`:""}<button type="button" id="dn">Yopish</button></div>`;
+ $("ov").classList.add("on");$("dn").onclick=close;
+}
+$("help").onclick=openHelp;$("help2").onclick=openHelp;
 let pt;
 const baseOpts=CITIES.map(c=>`<option value="${esc(c[0])}">${c[1]}</option>`).join("");
 for(const inp of [$("from"),$("to")])inp.addEventListener("input",()=>{if(!API)return;clearTimeout(pt);const v=inp.value.trim();if(v.length<2)return;
