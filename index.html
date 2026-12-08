@@ -218,7 +218,7 @@ body.req .main{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto
 <script>
 {
 const CITIES=[["Toshkent","TAS"],["Samarqand","SKD"],["Buxoro","BHK"],["Namangan","NMA"],["Farg'ona","FEG"],["Urganch","UGC"],["Nukus","NCU"],["Termiz","TMJ"],["Moskva","MOW"],["Sankt-Peterburg","LED"],["Istanbul","IST"],["Dubay","DXB"],["Olmaota","ALA"],["Bishkek","FRU"],["Seul","ICN"],["Antaliya","AYT"],["Jidda","JED"],["Madina","MED"],["Qozon","KZN"],["Yekaterinburg","SVX"],["Novosibirsk","OVB"],["London","LHR"],["Frankfurt","FRA"],["Dehli","DEL"],["Pekin","PEK"],["Tbilisi","TBS"],["Boku","GYD"],["Sharm-ash-Shayx","SSH"]];
-const AIR=[["HY","Uzbekistan Airways","#0b5aa8"],["C6","Centrum Air","#d6372b"],["QH","Qanot Sharq","#2b8a5e"],["TK","Turkish Airlines","#c8102e"],["FZ","flydubai","#e05a10"],["SU","Aeroflot","#16367a"],["KC","Air Astana","#7d6a3c"],["PC","Pegasus","#f2a900"],["KE","Korean Air","#3a7bc8"],["J2","AZAL","#1d4e89"]];
+const AIR=[["HY","Uzbekistan Airways","#0b5aa8"],["C6","Centrum Air","#d6372b"],["HH","Qanot Sharq","#2b8a5e"],["TK","Turkish Airlines","#c8102e"],["PC","Pegasus","#f2a900"],["FZ","flydubai","#e05a10"],["EK","Emirates","#d71921"],["G9","Air Arabia","#c8102e"],["SU","Aeroflot","#16367a"],["S7","S7 Airlines","#7ab800"],["U6","Ural Airlines","#c8102e"],["DP","Pobeda","#1d6fb8"],["KC","Air Astana","#7d6a3c"],["DV","SCAT","#1d4e89"],["J2","AZAL","#1d4e89"],["KE","Korean Air","#3a7bc8"],["OZ","Asiana","#8a1538"],["SV","Saudia","#0f6e3d"],["XY","flynas","#5b2a86"],["QR","Qatar Airways","#5c0632"],["CZ","China Southern","#1a5fa8"],["A9","Georgian Airways","#c8102e"],["ZM","Air Manas","#1d6fb8"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -226,7 +226,7 @@ const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const MON=["yan","fev","mar","apr","may","iyun","iyul","avg","sen","okt","noy","dek"],WD=["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"];
 const fmtD=d=>d.getDate()+" "+MON[d.getMonth()]+", "+WD[d.getDay()].toLowerCase();
-const CFG=window.UCHAMIZ_CONFIG||{},API=String(CFG.API_URL||"").replace(/\/+$/,""),RATE=+CFG.USD_RATE||12650;
+const CFG=window.UCHAMIZ_CONFIG||{},API=String(CFG.API_URL||"").replace(/\/+$/,""),RATE=+CFG.USD_RATE||12200;
 const AIRN=Object.fromEntries(AIR.map(a=>[a[0],a]));
 const colorFor=c=>{let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h} 55% 40%)`};
 const minsOf=s=>{const m=/T(\d{2}):(\d{2})/.exec(s||"");return m?+m[1]*60+ +m[2]:0};
